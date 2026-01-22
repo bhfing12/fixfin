@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixFinder | เว็บหาช่างซ่อม (Prototype)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(180deg, #E3F2FD, #F5F5F5);
+      color: #333;
+    }
+    header {
+      background: linear-gradient(90deg, #1E88E5, #1565C0);
+      color: #fff;
+      padding: 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+    header h1 { margin: 0; }
+    nav { margin-top: 10px; }
+    nav button {
+      margin: 4px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      cursor: pointer;
+    }
+    nav button:hover { background: rgba(255,255,255,0.35); }
+
+    .container { padding: 20px; max-width: 1100px; margin: auto; }
+    .hidden { display: none; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.08);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 30px rgba(0,0,0,.12);
+    }
+
+    .card h3 { margin-top: 0; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #E3F2FD;
+      color: #1E88E5;
+      margin-bottom: 8px;
+    }
+
+    button.primary {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(90deg, #FB8C00, #F57C00);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button.primary:hover { opacity: 0.9; }
+
+    label { display: block; margin-top: 14px; font-weight: 500; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-family: inherit;
+    }
+
+    .summary {
+      background: #fff;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.08);
+      white-space: pre-line;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #777;
+    }
+
+    .step {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .step div {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: 999px;
+      background: #E3F2FD;
+      color: #1E88E5;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔧 FixFinder</h1>
+  <p>แพลตฟอร์มต้นแบบสำหรับหาช่างซ่อมครบวงจร</p>
+  <nav>
+    <button onclick="showPage('home')">หน้าแรก</button>
+    <button onclick="showPage('services')">เลือกบริการ</button>
+    <button onclick="showPage('form')">แจ้งปัญหา</button>
+    <button onclick="showPage('estimate')">สรุปราคา</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="step">
+    <div>1 เลือกบริการ</div>
+    <div>2 แจ้งปัญหา</div>
+    <div>3 ประเมินราคา</div>
+    <div>4 เลือกช่าง</div>
+  </div>
+
+  <section id="home">
+    <h2>บริการยอดนิยม</h2>
+    <div class="grid">
+      <div class="card">🔌 ช่างไฟฟ้า</div>
+      <div class="card">🚰 ช่างประปา</div>
+      <div class="card">❄️ ช่างแอร์</div>
+      <div class="card">💻 ช่างคอมพิวเตอร์</div>
+    </div>
+  </section>
+
+  <section id="services" class="hidden">
+    <h2>เลือกประเภทช่าง</h2>
+    <p>เลือกบริการที่ต้องการ ระบบจะคำนวณราคาให้แบบอัตโนมัติ (สมมติ)</p>
+    <div class="grid">
+      <div class="card">
+        <span class="badge">⚡ ยอดนิยม</span>
+        <h3>🔌 ช่างไฟฟ้า</h3>
+        <p>ซ่อมไฟ ไฟดับ ปลั๊ก เบรกเกอร์</p>
+        <p><b>เริ่มต้น 300 บาท</b></p>
+        <button class="primary" onclick="selectService('ช่างไฟฟ้า',300)">เลือกบริการ</button>
+      </div>
+      <div class="card">
+        <span class="badge">🚿 บ้านและอาคาร</span>
+        <h3>🚰 ช่างประปา</h3>
+        <p>ท่อน้ำรั่ว สุขภัณฑ์ น้ำไม่ไหล</p>
+        <p><b>เริ่มต้น 350 บาท</b></p>
+        <button class="primary" onclick="selectService('ช่างประปา',350)">เลือกบริการ</button>
+      </div>
+      <div class="card">
+        <span class="badge">❄️ ยอดฮิต</span>
+        <h3>❄️ ช่างแอร์</h3>
+        <p>ล้างแอร์ ซ่อมแอร์ ไม่เย็น</p>
+        <p><b>เริ่มต้น 500 บาท</b></p>
+        <button class="primary" onclick="selectService('ช่างแอร์',500)">เลือกบริการ</button>
+      </div>
+      <div class="card">
+        <span class="badge">💻 IT</span>
+        <h3>💻 ช่างคอมพิวเตอร์</h3>
+        <p>คอมพ์เสีย ลงวินโดวส์ ไวรัส</p>
+        <p><b>เริ่มต้น 400 บาท</b></p>
+        <button class="primary" onclick="selectService('ช่างคอมพิวเตอร์',400)">เลือกบริการ</button>
+      </div>
+      <div class="card">
+        <span class="badge">🏠 งานบ้าน</span>
+        <h3>🪑 ช่างเฟอร์นิเจอร์</h3>
+        <p>ประกอบ ซ่อม ตู้ เตียง โต๊ะ</p>
+        <p><b>เริ่มต้น 300 บาท</b></p>
+        <button class="primary" onclick="selectService('ช่างเฟอร์นิเจอร์',300)">เลือกบริการ</button>
+      </div>
+      <div class="card">
+        <span class="badge">🚗 ยานยนต์</span>
+        <h3>🚗 ช่างรถยนต์</h3>
+        <p>แบตหมด เครื่องยนต์ เบรก</p>
+        <p><b>เริ่มต้น 600 บาท</b></p>
+        <button class="primary" onclick="selectService('ช่างรถยนต์',600)">เลือกบริการ</button>
+      </div>
+      <div class="card">
+        <span class="badge">🔧 งานทั่วไป</span>
+        <h3>🔧 ช่างอเนกประสงค์</h3>
+        <p>ซ่อมเล็กน้อย งานจิปาถะ</p>
+        <p><b>เริ่มต้น 250 บาท</b></p>
+        <button class="primary" onclick="selectService('ช่างอเนกประสงค์',250)">เลือกบริการ</button>
+      </div>
+      <div class="card">
+        <span class="badge">📺 เครื่องใช้ไฟฟ้า</span>
+        <h3>📺 ช่างเครื่องใช้ไฟฟ้า</h3>
+        <p>ทีวี เครื่องซักผ้า ตู้เย็น</p>
+        <p><b>เริ่มต้น 450 บาท</b></p>
+        <button class="primary" onclick="selectService('ช่างเครื่องใช้ไฟฟ้า',450)">เลือกบริการ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="form" class="hidden">
+    <h2>รายละเอียดงานซ่อม</h2>
+
+    <label>บริการที่เลือก</label>
+    <input id="service" disabled />
+
+    <label>รายละเอียดปัญหา</label>
+    <textarea id="problem" placeholder="เช่น ไฟไม่ติด น้ำรั่ว..."></textarea>
+
+    <label>แนบรูปปัญหา (Prototype)</label>
+    <input type="file" id="problemImage" accept="image/*" />
+    <small style="color:#666">* ใช้เพื่อประกอบการประเมินราคา (ไม่อัปโหลดจริง)</small>
+
+    <label>ความเร่งด่วน</label>
+    <select id="urgent">
+      <option value="0">ปกติ</option>
+      <option value="100">ด่วน</option>
+      <option value="200">ด่วนมาก</option>
+    </select>
+
+    <label>ค่าอะไหล่ (สมมติ)</label>
+    <select id="part">
+      <option value="0">ไม่มี</option>
+      <option value="200">เล็กน้อย (200)</option>
+      <option value="500">ปานกลาง (500)</option>
+    </select>
+
+    <hr style="margin:20px 0;">
+    <h3>ข้อมูลลูกค้า</h3>
+
+    <label>ชื่อ-นามสกุล</label>
+    <input id="customerName" placeholder="เช่น สมศรี ใจดี" />
+
+    <label>เบอร์โทรศัพท์</label>
+    <input id="phone" placeholder="เช่น 089xxxxxxx" />
+
+    <label>ที่อยู่สำหรับเข้าบริการ</label>
+    <textarea id="address" placeholder="บ้านเลขที่ / ถนน / เขต / จังหวัด"></textarea>
+
+    <label>ช่องทางการชำระเงิน</label>
+    <select id="payment">
+      <option>เงินสด</option>
+      <option>โอนผ่านธนาคาร</option>
+      <option>พร้อมเพย์</option>
+      <option>บัตรเครดิต (สมมติ)</option>
+    </select>
+
+    <button class="primary" onclick="calculate()">ประเมินราคา</button>
+  </section>
+
+  <section id="estimate" class="hidden">
+    <h2>ประเมินค่าใช้จ่าย</h2>
+    <div class="summary" id="sum"></div>
+    <button class="primary" onclick="showPage('technician')">เลือกช่าง</button>
+  </section>
+
+  <section id="technician" class="hidden">
+    <h2>เลือกช่างที่เหมาะสม</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="badge">⭐ 4.5</span>
+        <h3>ช่างสมชาย</h3>
+        <p>ประสบการณ์ 8 ปี</p>
+        <button class="primary" onclick="confirmJob('ช่างสมชาย')">เลือกช่างนี้</button>
+      </div>
+      <div class="card">
+        <span class="badge">⭐ 5.0</span>
+        <h3>ช่างวิชัย</h3>
+        <p>ประสบการณ์ 12 ปี</p>
+        <button class="primary" onclick="confirmJob('ช่างวิชัย')">เลือกช่างนี้</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="confirm" class="hidden">
+    <h2>สรุปการจ้างงาน</h2>
+    <div class="summary" id="final"></div>
+  </section>
+
+</div>
+
+<footer>
+  © RMUTK TECHED
+</footer>
+
+<script>
+  let basePrice = 0;
+  let serviceName = '';
+  let total = 0;
+  let tech = '';
+
+  function showPage(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function selectService(name, price) {
+    serviceName = name;
+    basePrice = price;
+    document.getElementById('service').value = name;
+    showPage('form');
+  }
+
+  function calculate() {
+    const urgent = Number(document.getElementById('urgent').value);
+    const part = Number(document.getElementById('part').value);
+
+    total = basePrice + urgent + part;
+
+    customer = {
+      name: document.getElementById('customerName').value,
+      phone: document.getElementById('phone').value,
+      address: document.getElementById('address').value,
+      payment: document.getElementById('payment').value
+    };
+
+    document.getElementById('sum').innerText =
+      `บริการ: ${serviceName}
+` +
+      `ค่าแรงพื้นฐาน: ${basePrice} บาท
+` +
+      `ค่าอะไหล่: ${part} บาท
+` +
+      `ค่าความเร่งด่วน: ${urgent} บาท
+` +
+      `----------------------
+` +
+      `รวมทั้งหมด: ${total} บาท
+
+` +
+      `ข้อมูลลูกค้า
+` +
+      `ชื่อ: ${customer.name}
+` +
+      `เบอร์โทร: ${customer.phone}
+` +
+      `ที่อยู่: ${customer.address}
+` +
+      `ชำระเงินโดย: ${customer.payment}`;
+
+    showPage('estimate');
+  }
+
+  function confirmJob(name) {
+    tech = name;
+
+    let techPhone = name === 'ช่างสมชาย' ? '081-234-5678' : '089-999-8888';
+    let techLine = name === 'ช่างสมชาย' ? '@somchai_fix' : '@wichai_fix';
+
+    document.getElementById('final').innerText =
+      `บริการ: ${serviceName}
+` +
+      `ช่างที่เลือก: ${tech}
+` +
+      `----------------------
+` +
+      `ติดต่อช่าง
+` +
+      `📞 โทร: ${techPhone}
+` +
+      `💬 LINE: ${techLine}
+` +
+      `----------------------
+` +
+      `ราคารวม: ${total} บาท
+
+` +
+      `สถานะ: ยืนยันการจ้างงาน (Prototype)`;
+
+    showPage('confirm');
+  }
+</script>
+
+</body>
+</html>
